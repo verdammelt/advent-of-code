@@ -63,6 +63,64 @@
                   "..#...."
                   "....#..")))
 
+(defparameter +example-1sq-rot-2+
+  (read-example '("..#.."
+                  "....."
+                  "#...#"
+                  "....."
+                  "..#..")))
+
+(defparameter +example-1sq-rot-3+
+  (read-example '("....#.."
+                  "......."
+                  "#......"
+                  "......."
+                  "......#"
+                  "......."
+                  "..#....")))
+
+(defparameter +example-2sq-1+
+  (read-example '("#..#"
+                  ".##."
+                  ".##."
+                  "#..#")))
+
+(defparameter +example-2sq-2+
+  (read-example '("#...#"
+                  "....."
+                  "..#.#"
+                  "....."
+                  "#.#.#")))
+
+(defparameter +example-2sq-3+
+  (read-example '("#...#.."
+                  "......."
+                  "..#...#"
+                  "......."
+                  "#...#.."
+                  "......."
+                  "..#...#")))
+
+(defparameter +example-2sq-4+
+  (read-example '(".##.."
+                  ".##.#"
+                  "....."
+                  "#.##."
+                  "..##.")))
+
+(defparameter +example-5sq-1+
+  (read-example '("#.#.#"
+                  "....."
+                  "#.#.#"
+                  "....."
+                  "#.#.#")))
+
+(defparameter +example-all-trees-5+
+  (make-array '(5 5) :initial-element #\#))
+
+(defparameter +example-all-trees-7+
+  (make-array '(7 7) :initial-element #\#))
+
 (defparameter +input+
   (read-data (aoc:today-data-pathname)))
 
@@ -105,10 +163,16 @@
     count))
 
 (5am:def-test part1 (:suite :aoc-2026-03)
-    (5am:is (= 1 (part1 +example-1sq-1++)))
+    (5am:is (= 1 (part1 +example-1sq-1+)))
     (5am:is (= 1 (part1 +example-1sq-2+)))
     (5am:is (= 1 (part1 +example-1sq-3+)))
     (5am:is (= 1 (part1 +example-1sq-4+)))
+    (5am:is (= 2 (part1 +example-2sq-1+)))
+    (5am:is (= 2 (part1 +example-2sq-2+)))
+    (5am:is (= 2 (part1 +example-2sq-3+)))
+    (5am:is (= 2 (part1 +example-2sq-4+)))
+    (5am:is (= 5 (part1 +example-5sq-1+)))
+    (5am:is (= 30 (part1 +example-all-trees-5+)))
   (5am:is (= 322 (part1 +input+))))
 
 (defun find-all-trees (map)
@@ -154,6 +218,10 @@
 (5am:def-test part2 (:suite :aoc-2026-03)
   (5am:is (= 1 (part2 +example-1sq-1+)))
   (5am:is (= 1 (part2 +example-1sq-rot-1+)))
+  (5am:is (= 1 (part2 +example-1sq-rot-2+)))
+  (5am:is (= 1 (part2 +example-1sq-rot-3+)))
   (5am:is (= 6 (part2 +example-6sq-1+)))
   (5am:is (= 6 (part2 +example-6sq-rot-1+)))
+  (5am:is (= 5 (part2 +example-1sq-4+)))
+  (5am:is (= 196 (part2 +example-all-trees-7+)))
   (5am:is (= 1281 (part2 +input+))))
