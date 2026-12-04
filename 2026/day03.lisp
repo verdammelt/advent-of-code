@@ -126,41 +126,9 @@
 
 (defun tree-p (x) (eql x #\#))
 
-(defun count-squares (arr coord size)
-  (let ((upper-left `((,(* -1 size) 0) (0 ,(* -1 size)) (,(* -1 size) ,(* -1 size))))
-        (lower-left `((,size 0) (0 ,(* -1 size)) (,size ,(* -1 size))))
-        (upper-right `((,(* -1 size) 0) (0 ,size) (,(* -1 size) ,size)))
-        (lower-right `((,size 0) (0 ,size) (,size ,size))))
-    (count t
-           (mapcar
-            #'(lambda (quadrant)
-                (every (complement #'null)
-                       (mapcar #'(lambda (coord-delta)
-                                   (tree-p
-                                    (aoc:coord-safe-aref arr
-                                                         (aoc:coord-add coord coord-delta))))
-                               quadrant)))
-            (list upper-left lower-left upper-right lower-right)))))
-
-(defun check-for-squares (arr row col)
-  (let ((size (apply #'max (array-dimensions arr)))
-        (count 0)
-        (coord (aoc:make-coord row col)))
-    (when (char= #\# (aoc:coord-aref arr coord))
-      (dotimes (s size)
-        (incf count (count-squares arr coord (1+ s)))))
-    (setf (aoc:coord-aref arr coord) #\.)
-    count))
-
-(defun copy-map (map)
-  (aoc:map-2d-array-values #'identity map))
-
 (defun part1 (forest-map)
-  (let ((count 0))
-    (aoc:map-2d-array-values
-     #'(lambda (c) (incf count c))
-     (aoc:map-2d-array #'check-for-squares (copy-map forest-map)))
-    count))
+  "only count grid-aligned squares"
+  (count-squares forest-map))
 
 (5am:def-test part1 (:suite :aoc-2026-03)
     (5am:is (= 1 (part1 +example-1sq-1+)))
@@ -184,8 +152,12 @@
      map)
     tree-hash))
 
-(defun make-square (trees p1 p2)
-  (unless (= p1 p2)
+(defun axis-aligned-p (v)
+  (or (zerop (realpart v)) (zerop (imagpart v))))
+
+(defun make-square (trees p1 p2 rotatedp)
+  (unless (or (= p1 p2)
+              (and (not rotatedp) (not (axis-aligned-p (- p2 p1)))))
     ;;      v = t2-t1, w = (-v_y,v_x)
     ;;      p3 = p1+w, p4 = p2+w
     (let* ((v (- p2 p1))
@@ -199,19 +171,23 @@
                       (< (imagpart c1) (imagpart c2))
                       (< (realpart c1) (realpart c2)))))))))
 
-(defun part2 (forest-map)
-  "include rotated squares in the count"
+(defun count-squares (forest-map &key rotatedp)
+  "count squares of trees, only counting rotated ones if ROTATEDP"
   (let ((trees (find-all-trees forest-map))
         (found-squares (make-hash-table :test #'equal)))
 
     (maphash #'(lambda (k1 v) (declare (ignore v))
                  (maphash #'(lambda (k2 v) (declare (ignore v))
-                              (let ((square (make-square trees k1 k2)))
+                              (let ((square (make-square trees k1 k2 rotatedp)))
                                 (when square (setf (gethash (list square) found-squares) t))))
                           trees))
 
              trees)
     (hash-table-count found-squares)))
+
+(defun part2 (forest-map)
+  "include rotated squares in the count"
+  (count-squares forest-map :rotatedp t))
 
 ;; answer is between 925 and 3700...o
 
