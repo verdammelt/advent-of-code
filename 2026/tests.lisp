@@ -7,4 +7,4 @@
 (def-suite :aoc-2026)
 
 (defun run-tests (&optional day)
-  (aoc:run-tests 2026))
+  (aoc:run-tests 2026 day))
